@@ -1,0 +1,14 @@
+# Local tools and binaries (download separately)
+tools/cloudflared.exe
+tools/composer.phar
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

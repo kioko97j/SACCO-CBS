@@ -1,0 +1,11 @@
+const nf = new Intl.NumberFormat('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const nf0 = new Intl.NumberFormat('en-KE', { maximumFractionDigits: 0 })
+
+export const money = (v) => (v === null || v === undefined || v === '' ? '' : nf.format(Number(v)))
+export const kes = (v) => (v === null || v === undefined || v === '' ? '' : `KES ${nf.format(Number(v))}`)
+export const num = (v) => (v === null || v === undefined || v === '' ? '' : nf0.format(Number(v)))
+export const compact = (v) => new Intl.NumberFormat('en-KE', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(v || 0))
+export const date = (v) => (v ? new Date(v).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '')
+export const datetime = (v) => (v ? new Date(v).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '')
+export const label = (s) => String(s ?? '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+export const today = () => new Date().toISOString().slice(0, 10)
