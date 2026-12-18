@@ -8,6 +8,7 @@ use App\Models\LoanProduct;
 use App\Models\Member;
 use App\Models\MemberCategory;
 use App\Models\User;
+use App\Services\AccountService;
 use App\Services\ApprovalService;
 use App\Services\LoanService;
 use App\Services\MemberService;
@@ -87,17 +88,21 @@ class DemoDataSeeder extends Seeder
         // Demo members joined two years ago so they meet loan membership-period rules
         Member::where('status', 'active')->update(['joined_date' => business_date()->copy()->subYears(2)]);
 
-        // 4. Contributions via M-Pesa Paybill: MemberNo#CODE
+        // 4. Contributions: BOSA deposits and shares received at the bank; FOSA savings via
+        //    M-Pesa Paybill using the FOSA savings account number as the account reference.
+        $accounts = app(AccountService::class);
         $amounts = [[120000, 20000, 15000], [200000, 20000, 30000], [80000, 20000, 5000], [60000, 20000, 25000], [350000, 20000, 80000], [40000, 15000, 3000], [150000, 20000, 12000], [50000, 20000, 4000]];
         foreach (Member::where('status', 'active')->orderBy('id')->get() as $i => $m) {
             [$dep, $shr, $sav] = $amounts[$i] ?? [20000, 20000, 1000];
             if ($m->account('deposit')->balance > 0) {
                 continue;
             }
-            $mpesa->simulateC2b("{$m->member_no}#DEP", $dep, $m->phone, strtoupper($m->full_name));
-            $mpesa->simulateC2b("{$m->member_no}#SHR", $shr, $m->phone, strtoupper($m->full_name));
-            if (is_dt_sacco()) {
-                $mpesa->simulateC2b("{$m->member_no}#SAV", $sav, $m->phone, strtoupper($m->full_name));
+            foreach (['deposit' => $dep, 'share' => $shr] as $target => $amount) {
+                $accounts->receive(['member' => $m, 'target' => $target, 'amount' => $amount, 'debit_gl' => '1101', 'channel' => 'bank',
+                    'source' => 'bank', 'type' => 'DEP-BANK', 'reference' => 'DEMO-'.$m->member_no.'-'.strtoupper($target), 'narration' => 'Bank deposit '.$m->member_no]);
+            }
+            if (is_dt_sacco() && ($fosa = $m->account('savings'))) {
+                $mpesa->simulateC2b($fosa->account_no, $sav, $m->phone, strtoupper($m->full_name));
             }
         }
         // An unidentified payment lands in suspense for the allocation workflow
@@ -130,8 +135,9 @@ class DemoDataSeeder extends Seeder
             $this->as('creditmgr');
             $loans->disburse($l2->fresh(), 'fosa');
 
-            // A repayment through M-Pesa Paybill account MemberNo#LN
-            $mpesa->simulateC2b("{$members[4]->member_no}#LN", 5000, $members[4]->phone, strtoupper($members[4]->full_name));
+            // A repayment received over the counter
+            $accounts->receive(['member' => $members[4], 'target' => 'loan', 'target_id' => $l2->id, 'amount' => 5000, 'debit_gl' => '1020', 'channel' => 'cash',
+                'source' => 'teller', 'type' => 'LN-REPAY', 'reference' => 'DEMO-LN-'.$members[4]->member_no, 'narration' => 'Loan repayment '.$members[4]->member_no]);
 
             // A pending application for the approval inbox
             $this->as('credit');

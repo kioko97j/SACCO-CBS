@@ -8,11 +8,9 @@ use App\Models\FixedDeposit;
 use App\Models\Loan;
 use App\Models\Member;
 use App\Models\MpesaB2cRequest;
-use App\Models\MpesaReferenceCode;
 use App\Models\MpesaShortcode;
 use App\Models\MpesaStkRequest;
 use App\Models\MpesaTransaction;
-use App\Models\NumberSequence;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -125,77 +123,25 @@ class MpesaService
 
     // ================================================================== Reference resolution (section 14.3)
 
-    /** @return array{member: ?Member, target: string, target_id: ?int, label: string}|null */
+    /**
+     * Paybill account reference = the member's FOSA savings account number.
+     * Anything else (unknown number, loan/share references, phone, blank) goes to suspense
+     * for staff to allocate. STK requests carry their own internal reference.
+     *
+     * @return array{member: ?Member, target: string, target_id: ?int, label: string}|null
+     */
     public function resolveReference(?string $ref, ?string $msisdn = null): ?array
     {
         $raw = strtoupper(preg_replace('/\s+/', '', (string) $ref));
-
-        if ($raw !== '') {
-            if ($stk = MpesaStkRequest::where('internal_ref', $raw)->first()) {
-                return ['member' => $stk->member, 'target' => $stk->target_type, 'target_id' => $stk->target_id, 'label' => 'STK '.$raw];
-            }
-            if ($acc = Account::where('account_no', $raw)->first()) {
-                return ['member' => $acc->member, 'target' => 'account', 'target_id' => $acc->id, 'label' => $acc->account_no];
-            }
-            if ($loan = Loan::where('loan_no', $raw)->whereIn('status', ['disbursed'])->first()) {
-                return ['member' => $loan->member, 'target' => 'loan', 'target_id' => $loan->id, 'label' => $loan->loan_no];
-            }
-            if (preg_match('/^([A-Z]?)(\d+)[#\-\.\/_]*([A-Z]*)$/', $raw, $mm)) {
-                $suffix = $mm[3];
-                $member = $this->findMemberByNumber($mm[1], $mm[2]);
-                if ($member) {
-                    if ($suffix === '') {
-                        return ['member' => $member, 'target' => 'default', 'target_id' => null, 'label' => $member->member_no];
-                    }
-                    $code = MpesaReferenceCode::where('code', $suffix)->where('is_active', true)->first();
-                    if ($code && $code->accept_mpesa) {
-                        $targetId = null;
-                        if ($code->product_id && in_array($code->target_type, ['savings', 'deposit', 'share'])) {
-                            $targetId = Account::where('member_id', $member->id)->where('product_type', $code->target_type)->where('product_id', $code->product_id)->value('id');
-
-                            return $targetId ? ['member' => $member, 'target' => 'account', 'target_id' => $targetId, 'label' => "{$member->member_no}#{$suffix}"] : null;
-                        }
-                        if ($code->target_type === 'savings' && ! is_dt_sacco()) {
-                            return null;
-                        }
-
-                        return ['member' => $member, 'target' => $code->target_type, 'target_id' => null, 'label' => "{$member->member_no}#{$suffix}"];
-                    }
-
-                    return null;
-                }
-                // National ID number (e.g. applicants paying registration fee)
-                if ($suffix === '' && $mm[1] === '' && ($byId = Member::where('id_number', $mm[2])->first())) {
-                    return ['member' => $byId, 'target' => 'default', 'target_id' => null, 'label' => 'ID '.$mm[2]];
-                }
-            }
-        }
-        // Phone number or blank: only when the payer's phone uniquely matches a member
-        $phone = normalize_phone($raw !== '' && preg_match('/^\+?\d{9,12}$/', $raw) ? $raw : $msisdn);
-        if ($phone && strlen($phone) === 12) {
-            $matches = Member::where('phone', $phone)->whereIn('status', ['active', 'dormant', 'applicant'])->get();
-            if ($matches->count() === 1) {
-                return ['member' => $matches->first(), 'target' => 'default', 'target_id' => null, 'label' => 'Phone '.$phone];
-            }
-        }
-
-        return null;
-    }
-
-    protected function findMemberByNumber(string $prefixLetter, string $digits): ?Member
-    {
-        $seq = NumberSequence::where('key', 'member')->first();
-        $prefix = $seq->prefix ?? 'M';
-        $pad = $seq->padding ?? 6;
-        if ($prefixLetter !== '' && $prefixLetter !== $prefix) {
+        if ($raw === '') {
             return null;
         }
-        if (strlen($digits) > $pad) {
-            return null;
+        if ($stk = MpesaStkRequest::where('internal_ref', $raw)->first()) {
+            return ['member' => $stk->member, 'target' => $stk->target_type, 'target_id' => $stk->target_id, 'label' => 'STK '.$raw];
         }
-        $no = $prefix.str_pad(ltrim($digits, '0') === '' ? '0' : $digits, $pad, '0', STR_PAD_LEFT);
+        $acc = Account::where('account_no', $raw)->where('product_type', 'savings')->whereNotIn('status', ['closed'])->first();
 
-        return Member::where('member_no', $no)->first();
+        return $acc ? ['member' => $acc->member, 'target' => 'account', 'target_id' => $acc->id, 'label' => $acc->account_no] : null;
     }
 
     // ================================================================== C2B (section 14.6)

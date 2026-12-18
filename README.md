@@ -105,7 +105,7 @@ Demo members `M000001` to `M000008` have deposits, shares, savings and loans. Fo
 
 ## 6. M-Pesa, SMS, USSD and bank
 
-- **Simulation mode is on by default** (*M-Pesa → Setup → M-Pesa Rules & Limits*). STK, B2C and balance calls complete locally. *M-Pesa Receipts → Simulate C2B payment* injects a paybill payment, for example account reference `M000001#DEP`.
+- **Simulation mode is on by default** (*M-Pesa → Setup → M-Pesa Rules & Limits*). STK, B2C and balance calls complete locally. *M-Pesa Receipts → Simulate C2B payment* injects a paybill payment. The account reference is the member's FOSA savings account number (for example `01ORD00000033`); payments with any other reference go to suspense for staff to allocate.
 - **Going live:**
   1. Enter the Daraja consumer key/secret, passkey, initiator and security credential under *M-Pesa → Setup → Shortcodes & Credentials*. Secrets are encrypted and never shown again after saving.
   2. Set `mpesa.callback_base_url` to your public HTTPS domain.

@@ -202,7 +202,7 @@ class AccountService
         return [$lines, $loanApps, $summary];
     }
 
-    /** "MemberNo#LN": oldest loan in arrears, then other loans. */
+    /** Loan target without a specific loan: oldest loan in arrears, then other loans. */
     public function defaultLoan(Member $m): ?Loan
     {
         return $m->loans()->where('status', 'disbursed')->orderByDesc('arrears_amount')->orderBy('disbursement_date')->first();

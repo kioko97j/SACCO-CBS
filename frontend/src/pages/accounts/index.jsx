@@ -35,7 +35,7 @@ function InlineForm({ title, subtitle, fields, url, submitLabel, invalidate = []
 export function SharePurchase() {
   return (
     <div>
-      <PageHeader crumbs="Share Capital · Operations" title="Buy Shares" subtitle="Move funds from the member's FOSA savings to share capital. Cash and M-Pesa purchases are done at the teller or via paybill reference #SHR." />
+      <PageHeader crumbs="Share Capital · Operations" title="Buy Shares" subtitle="Move funds from the member's FOSA savings to share capital. Cash purchases are done at the teller." />
       <InlineForm title="Purchase from savings" url="/transfers" invalidate={['/accounts']} submitLabel="Buy shares"
         fields={[{ name: 'member', label: 'Member', type: 'member', required: true }, { name: 'from_account_id', label: 'Debit savings account', type: 'account', productType: 'savings', memberFrom: 'member', required: true }, { name: 'amount', label: 'Amount', type: 'money', required: true }, { name: 'narration', label: 'Narration' }]}
         transform={(b) => ({ from_account_id: b.from_account_id, amount: b.amount, narration: b.narration, target: 'share' })} />

@@ -44,7 +44,7 @@ export function Applications() {
 }
 export const Appraisal = () => <LoanList crumbs="Loans · Operations" title="Appraisal" subtitle="Applications awaiting credit appraisal (eligibility, security cover, one-third rule, CRB) and submission for approval." status="applied,appraised" />
 export const Disbursement = () => <LoanList crumbs="Loans · Operations" title="Disbursement" subtitle="Approved loans ready to pay out to FOSA, M-Pesa, bank or a third party." status="approved,offer_accepted" />
-export const Repayments = () => <LoanList crumbs="Loans · Operations" title="Repayments" subtitle="Open a loan to receive a repayment or settle it early. Check-off, M-Pesa (#LN) and standing orders post automatically." status="disbursed" />
+export const Repayments = () => <LoanList crumbs="Loans · Operations" title="Repayments" subtitle="Open a loan to receive a repayment or settle it early. Check-off and standing orders post automatically." status="disbursed" />
 export const Restructure = () => <LoanList crumbs="Loans · Operations" title="Rescheduling" subtitle="Disbursed loans; open one to request a new repayment period (approval required, restructured loans stay classified per SASRA)." status="disbursed" />
 export const Guarantors = () => <LoanList crumbs="Loans · Operations" title="Guarantors" subtitle="Applications still collecting guarantees. Open a loan to add guarantors or record their acceptance." status="applied" />
 

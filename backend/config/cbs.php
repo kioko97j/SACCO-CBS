@@ -130,7 +130,6 @@ return [
         'mpesa' => ['no' => 11, 'name' => 'M-Pesa', 'icon' => 'smartphone',
             'setup' => [
                 'mpesa_shortcodes' => ['Shortcodes & Credentials', $crud],
-                'mpesa_reference_codes' => ['Account Reference Codes', $crud],
                 'mpesa_settings' => ['M-Pesa Rules & Limits', $ve],
             ],
             'operations' => [

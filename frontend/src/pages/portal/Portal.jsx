@@ -137,7 +137,7 @@ function App({ onLogout }) {
           <Table dense onRowClick={(l) => setLoan(l.id)} columns={[{ key: 'loan_no', label: 'Loan' }, { key: 'product.name', label: 'Product' }, { key: 'total_outstanding', label: 'Outstanding', type: 'money' }, { key: 'next', label: 'Next due', render: (l) => l.next_due ? `${money(l.next_due.total_due)} on ${date(l.next_due.due_date)}` : '—' }, { key: 'status', label: 'Status', type: 'status' }]} rows={data.loans} empty="No active loans" />
         </Card>
         {data.guarantees.length > 0 && <Card title="Loans I guarantee" bodyClass=""><Table dense columns={[{ key: 'loan.loan_no', label: 'Loan' }, { key: 'b', label: 'Borrower', render: (g) => `${g.loan?.member?.first_name} ${g.loan?.member?.last_name}` }, { key: 'amount', label: 'Guaranteed', type: 'money' }, { key: 'loan.status', label: 'Status', type: 'status' }]} rows={data.guarantees} /></Card>}
-        <p className="text-center text-xs text-brand-200/80">Pay by M-Pesa Paybill <b>{data.paybill}</b>, account: your ID number followed by #DEP, #SHR, #SAV or #LN.</p>
+        <p className="text-center text-xs text-brand-200/80">Deposit by M-Pesa Paybill <b>{data.paybill}</b>, account number: your FOSA savings account number.</p>
       </div>
 
       {modal === 'stk' && <ActionModal title="Deposit via M-Pesa" onClose={() => setModal(null)} busy={busy} submitLabel="Send M-Pesa prompt" initial={{ target: 'deposit', phone: m.phone }}
@@ -266,7 +266,7 @@ function LoanModal({ id, onClose }) {
       {!l ? <Loading /> : <div className="space-y-4">
         <div className="flex flex-wrap gap-6 text-sm"><span>Status <Badge value={l.status} /></span><span>Outstanding <b>{money(l.total_outstanding)}</b></span><span>Installment <b>{money(l.installment_amount)}</b></span><span>Arrears <b>{money(l.arrears_amount)}</b></span></div>
         <Table dense columns={[{ key: 'installment_no', label: '#' }, { key: 'due_date', label: 'Due', type: 'date' }, { key: 'total_due', label: 'Amount', type: 'money' }, { key: 'status', label: 'Status', type: 'status' }]} rows={l.schedules} empty="Schedule is generated at disbursement" />
-        <div className="flex items-center gap-1.5 text-xs text-slate-500"><FileText className="size-3.5" />Repay via Paybill using your ID number followed by #LN.</div>
+        <div className="flex items-center gap-1.5 text-xs text-slate-500"><FileText className="size-3.5" />To repay, deposit to your FOSA savings account through the Paybill, or visit any branch.</div>
       </div>}
     </Modal>
   )

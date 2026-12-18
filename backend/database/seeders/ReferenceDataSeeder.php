@@ -287,11 +287,6 @@ class ReferenceDataSeeder extends Seeder
         Models\MpesaShortcode::updateOrCreate(['shortcode' => '600001'], ['name' => 'Payouts B2C', 'type' => 'b2c', 'environment' => 'sandbox', 'validation_enabled' => false, 'reject_unresolved' => false,
             'min_amount' => 10, 'max_amount' => 250000, 'collection_gl_id' => $this->gl('1120'), 'charges_gl_id' => $this->gl('5310'), 'branch_id' => $hq->id, 'is_active' => true, 'last_balance' => 0,
             'secrets' => ['consumer_key' => '', 'consumer_secret' => '', 'initiator_name' => '', 'initiator_password' => '']]);
-        foreach ([['DEP', 'deposit', 'Member deposits'], ['SHR', 'share', 'Share capital'], ['SAV', 'savings', 'FOSA savings'], ['LN', 'loan', 'Loan repayment (oldest in arrears first)'], ['REG', 'registration', 'Registration fee']] as [$c, $t, $d]) {
-            Models\MpesaReferenceCode::updateOrCreate(['code' => $c], ['target_type' => $t, 'description' => $d, 'accept_mpesa' => true, 'is_active' => true]);
-        }
-        $holProduct = Models\SavingsProduct::where('code', 'HOL')->value('id');
-        Models\MpesaReferenceCode::updateOrCreate(['code' => 'HOL'], ['target_type' => 'savings', 'product_id' => $holProduct, 'description' => 'Holiday saver', 'accept_mpesa' => true, 'is_active' => true]);
         Models\BankAccount::updateOrCreate(['account_no' => '01100000001'], ['bank_name' => 'Co-operative Bank', 'branch_name' => 'Nairobi Business Centre', 'account_name' => 'Ukulima Bora Sacco', 'currency' => 'KES',
             'purpose' => 'operations', 'gl_account_id' => $this->gl('1101'), 'charges_gl_id' => $this->gl('5320'), 'statement_format' => 'csv',
             'column_mapping' => ['date' => 'date', 'reference' => 'reference', 'narration' => 'narration', 'debit' => 'debit', 'credit' => 'credit', 'balance' => 'balance'], 'match_date_window' => 3, 'match_tolerance' => 0, 'is_active' => true]);
@@ -325,8 +320,8 @@ class ReferenceDataSeeder extends Seeder
             'loan_rejected' => 'Dear {Name}, loan {LoanNo} was not approved: {Reason}. {Sacco}',
             'loan_disbursed' => 'Dear {Name}, loan {LoanNo} KES {Amount} disbursed. Net KES {Net} sent to {Channel}. Instalment KES {Installment}. {Sacco}',
             'loan_cleared' => 'Congratulations {Name}! Loan {LoanNo} is fully repaid. Your guarantors have been released. {Sacco}',
-            'repayment_due' => 'Dear {Name}, loan {LoanNo} instalment of KES {Amount} is due on {DueDate}. Pay via Paybill {Paybill} Account {MemberNo}#LN. {Sacco}',
-            'arrears_reminder' => 'Dear {Name}, loan {LoanNo} is {Days} days in arrears (KES {Amount}). Pay via Paybill {Paybill} Account {MemberNo}#LN to avoid penalties. {Sacco}',
+            'repayment_due' => 'Dear {Name}, loan {LoanNo} instalment of KES {Amount} is due on {DueDate}. Deposit to your FOSA account via Paybill {Paybill}. {Sacco}',
+            'arrears_reminder' => 'Dear {Name}, loan {LoanNo} is {Days} days in arrears (KES {Amount}). Deposit to your FOSA account via Paybill {Paybill} to avoid penalties. {Sacco}',
             'guarantor_arrears' => 'Dear {Name}, loan {LoanNo} for {Borrower} which you guaranteed is {Days} days in arrears (KES {Amount}). {Sacco}',
             'guarantor_recovery' => 'Dear {Name}, KES {Amount} has been recovered from your deposits for loan {LoanNo} ({Borrower}) which you guaranteed. {Sacco}',
             'stk_failed' => 'Dear {Name}, your M-Pesa payment of KES {Amount} was not completed: {Reason}. {Sacco}',
