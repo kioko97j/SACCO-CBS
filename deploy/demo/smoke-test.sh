@@ -21,11 +21,12 @@ curl -s "$base/.env" | grep -q '<div id="root">' || { echo "FAILED: .env is expo
 expect "api without login" 401 -H 'Accept: application/json' "$base/api/auth/me"
 
 login="$(curl "${j[@]}" -X POST -d '{"username":"admin","password":"Password@123"}' "$base/api/auth/login")"
-token="$(jq -r '.token // empty' <<<"$login")"
+token="$(sed -n 's/.*"token":"\([^"]*\)".*/\1/p' <<<"$login")"
 [ -n "$token" ] || { echo "FAILED: admin login: $login"; exit 1; }
 for path in auth/me dashboard members loans mpesa/transactions setup/branches setup/mpesa_shortcodes; do
   expect "api $path" 200 -H "Authorization: Bearer $token" -H 'Accept: application/json' "$base/api/$path"
 done
-members="$(curl "${j[@]}" -H "Authorization: Bearer $token" "$base/api/members" | jq '.total // .meta.total // (.data | length)')"
-echo "members: $members"; [ "$members" -ge 8 ]
+members="$(curl "${j[@]}" -H "Authorization: Bearer $token" "$base/api/members" | grep -o '"member_no":"M[0-9]*"' | sort -u | wc -l)"
+echo "sample members: $members"
+[ "$members" -ge 8 ] || { echo "FAILED: sample data missing"; exit 1; }
 echo "ALL CHECKS PASSED"
