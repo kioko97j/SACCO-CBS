@@ -206,7 +206,7 @@ return [
                 $f('excise_applicable', 'Excise duty applies', 'boolean'), $gl('income_gl_id', 'Income GL', true), $f('waiver_limit', 'Waivable up to (KES)', 'money'), $active]],
         'sms_templates' => ['model' => Models\SmsTemplate::class, 'permission' => 'notifications.sms_templates', 'title' => 'SMS & Email Templates', 'columns' => ['event', 'language', 'channel', 'body', 'is_active'],
             'fields' => [$f('event', 'Event', 'text', $req), $f('language', 'Language', 'select', ['options' => ['en', 'sw']]), $f('channel', 'Channel', 'select', ['options' => ['sms', 'email']]),
-                $f('body', 'Template (placeholders like {Name} {Amount} {Account} {Balance} {Ref} {Date})', 'textarea', $req), $f('is_transactional', 'Transactional (cannot opt out)', 'boolean', ['default' => true]), $active]],
+                $f('body', 'Template (placeholders like {Name} {Amount} {Account} {FosaAccount} {Balance} {Ref} {Date})', 'textarea', $req), $f('is_transactional', 'Transactional (cannot opt out)', 'boolean', ['default' => true]), $active]],
         'asset_categories' => ['model' => Models\AssetCategory::class, 'permission' => 'assets.asset_categories', 'title' => 'Asset Categories', 'columns' => ['name', 'depreciation_method', 'rate', 'capitalisation_threshold', 'is_land'],
             'fields' => [$f('name', 'Name', 'text', $req), $f('depreciation_method', 'Method', 'select', ['options' => ['straight_line', 'reducing_balance']]), $f('rate', 'Rate % p.a.', 'percent'),
                 $f('useful_life_years', 'Useful life (years)', 'number'), $f('capitalisation_threshold', 'Capitalisation threshold', 'money'), $f('is_land', 'Land (not depreciated)', 'boolean'),

@@ -41,7 +41,7 @@ export function Receipts() {
   const [view, setView] = useState(null)
   return (
     <div>
-      <PageHeader crumbs="M-Pesa · Operations" title="M-Pesa Receipts" subtitle="Paybill and STK receipts. A paybill payment is credited to the FOSA savings account whose number the member enters as the account; anything else goes to suspense."
+      <PageHeader crumbs="M-Pesa · Operations" title="M-Pesa Receipts" subtitle="Paybill and STK receipts. A paybill payment is credited to the FOSA savings account whose number the member enters as the account. New applicants pay the registration fee with their ID number. Anything else goes to suspense."
         actions={user.institution.mpesa_simulation && can('mpesa.mpesa_reconciliation.create') && <Button variant="secondary" icon={FlaskConical} onClick={() => setSim(true)}>Simulate C2B payment</Button>} />
       <Overview />
       <ListCard url="/mpesa/transactions" onRowClick={(t) => setView(t.id)} filters={(p, set) => <>
@@ -50,7 +50,7 @@ export function Receipts() {
         <input type="date" className="input w-auto" value={p.to || ''} onChange={(e) => set('to', e.target.value)} />
       </>} columns={txCols} />
       <FormModal open={sim} onClose={() => setSim(false)} title="Simulate paybill payment (sandbox)" url="/mpesa/simulate" invalidate={['/mpesa', '/accounts', '/loans']} submitLabel="Send" initial={{ msisdn: '254711000001' }}
-        fields={[{ name: 'bill_ref', label: 'Account reference', required: true, help: 'FOSA savings account number, e.g. 01ORD00000033' }, { name: 'amount', label: 'Amount', type: 'money', required: true }, { name: 'msisdn', label: 'Phone', required: true }, { name: 'name', label: 'Payer name' }]} />
+        fields={[{ name: 'bill_ref', label: 'Account reference', required: true, help: 'FOSA savings account number, e.g. 01ORD00000033, or the ID number for an applicant\'s registration fee' }, { name: 'amount', label: 'Amount', type: 'money', required: true }, { name: 'msisdn', label: 'Phone', required: true }, { name: 'name', label: 'Payer name' }]} />
       {view && <TxView id={view} onClose={() => setView(null)} />}
     </div>
   )

@@ -125,6 +125,8 @@ class MpesaService
 
     /**
      * Paybill account reference = the member's FOSA savings account number.
+     * Applicants have no account yet, so they pay the registration fee with their ID number;
+     * once the fee is paid (or the member is approved) the ID number no longer matches.
      * Anything else (unknown number, loan/share references, phone, blank) goes to suspense
      * for staff to allocate. STK requests carry their own internal reference.
      *
@@ -141,7 +143,15 @@ class MpesaService
         }
         $acc = Account::where('account_no', $raw)->where('product_type', 'savings')->whereNotIn('status', ['closed'])->first();
 
-        return $acc ? ['member' => $acc->member, 'target' => 'account', 'target_id' => $acc->id, 'label' => $acc->account_no] : null;
+        if ($acc) {
+            return ['member' => $acc->member, 'target' => 'account', 'target_id' => $acc->id, 'label' => $acc->account_no];
+        }
+        $applicants = Member::where('id_number', $raw)->where('status', 'applicant')->limit(2)->get();
+        if ($applicants->count() === 1 && (float) $applicants[0]->registration_fee_paid < (float) setting('membership.registration_fee', 1000)) {
+            return ['member' => $applicants[0], 'target' => 'registration', 'target_id' => null, 'label' => 'Registration fee, ID '.$raw];
+        }
+
+        return null;
     }
 
     // ================================================================== C2B (section 14.6)

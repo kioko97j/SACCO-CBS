@@ -311,7 +311,7 @@ class ReferenceDataSeeder extends Seeder
         $sms = [
             'deposit_received' => 'Dear {Name}, KES {Amount} received via {Channel} Ref {Ref} to {Account}. Bal: {Balance}. {Sacco}',
             'withdrawal' => 'Dear {Name}, KES {Amount} withdrawn from {Account} via {Channel}. Charges KES {Charge}. Bal: {Balance}. {Sacco}',
-            'welcome' => 'Welcome to {Sacco}, {Name}! Your member number is {MemberNo}. Pay via Paybill {Paybill} Account {MemberNo}.',
+            'welcome' => 'Welcome to {Sacco}, {Name}! Your member number is {MemberNo}. Deposit via Paybill {Paybill} Account {FosaAccount}.',
             'loan_applied' => 'Dear {Name}, your {Product} application {LoanNo} of KES {Amount} has been received. {Sacco}',
             'guarantor_request' => 'Dear {Name}, {Borrower} has requested you to guarantee KES {Amount} for loan {LoanNo}. Respond on the app, portal or USSD. {Sacco}',
             'guarantor_accepted' => 'Dear {Name}, {Guarantor} accepted to guarantee KES {Amount} on loan {LoanNo}. {Sacco}',
@@ -330,7 +330,7 @@ class ReferenceDataSeeder extends Seeder
             'fd_booked' => 'Dear {Name}, fixed deposit {FdNo} of KES {Amount} at {Rate}% matures on {MaturityDate}. {Sacco}',
             'fd_matured' => 'Dear {Name}, fixed deposit {FdNo} has matured. Interest KES {Amount} (net of WHT). {Sacco}',
             'dividend_paid' => 'Dear {Name}, your {Year} dividend and interest of KES {Amount} (net KES {Net}) has been paid to {Channel}. {Sacco}',
-            'checkoff_shortfall' => 'Dear {Name}, your check-off deduction was short by KES {Amount}. Please pay via Paybill {Paybill} Account {MemberNo}. {Sacco}',
+            'checkoff_shortfall' => 'Dear {Name}, your check-off deduction was short by KES {Amount}. Please deposit via Paybill {Paybill} Account {FosaAccount}. {Sacco}',
         ];
         foreach ($sms as $event => $body) {
             Models\SmsTemplate::updateOrCreate(['event' => $event, 'language' => 'en', 'channel' => 'sms'], ['body' => $body, 'is_transactional' => true, 'is_active' => true]);

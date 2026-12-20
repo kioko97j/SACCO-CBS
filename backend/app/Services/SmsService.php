@@ -28,11 +28,12 @@ class SmsService
         $data = array_merge([
             'Name' => $member ? ($member->first_name ?: $member->full_name) : '',
             'MemberNo' => $member?->member_no,
+            'FosaAccount' => $member?->account('savings')?->account_no ?? 'your FOSA account number',
             'Sacco' => setting('institution.short_name', setting('institution.name')),
             'Paybill' => setting('mpesa.paybill_display'),
             'Date' => business_date()->format('d/m/Y'),
         ], $data);
-        $msg = preg_replace_callback('/\{(\w+)\}/', fn ($m) => isset($data[$m[1]]) ? (is_numeric($data[$m[1]]) && ! in_array($m[1], ['MemberNo', 'LoanNo', 'Ref', 'Paybill', 'Pin', 'Otp']) ? number_format((float) $data[$m[1]], 2) : $data[$m[1]]) : $m[0], $tpl->body);
+        $msg = preg_replace_callback('/\{(\w+)\}/', fn ($m) => isset($data[$m[1]]) ? (is_numeric($data[$m[1]]) && ! in_array($m[1], ['MemberNo', 'FosaAccount', 'LoanNo', 'Ref', 'Paybill', 'Pin', 'Otp']) ? number_format((float) $data[$m[1]], 2) : $data[$m[1]]) : $m[0], $tpl->body);
 
         return $this->send($member ? $member->phone : $to, $msg, $event, $member?->id, $tpl->is_transactional);
     }

@@ -74,16 +74,15 @@ class DemoDataSeeder extends Seeder
             if (Member::where('id_number', $idNo)->exists()) {
                 continue;
             }
-            $applicant = app(MemberService::class)->register([
+            app(MemberService::class)->register([
                 'first_name' => $first, 'last_name' => $last, 'id_type' => 'NID', 'id_number' => $idNo, 'kra_pin' => 'A00'.$idNo.'Z', 'gender' => $gender,
                 'date_of_birth' => $dob, 'phone' => $phone, 'email' => strtolower($first).'@example.com', 'county' => 'Nairobi', 'occupation' => $occ,
                 'member_type' => 'individual', 'category_id' => $cat, 'employer_id' => $emp, 'payroll_no' => $payroll, 'gross_salary' => $gross, 'net_salary' => $net,
                 'monthly_contribution' => 2000, 'marketing_consent' => true,
                 'nominees' => [['type' => 'nominee', 'name' => 'Nominee of '.$first, 'relationship' => 'Spouse', 'percentage' => 100, 'phone' => '0722000'.str_pad((string) $i, 3, '0', STR_PAD_LEFT)]],
             ]);
-            // 2. Registration fee received at the bank (applicants have no FOSA account for the paybill yet)
-            $accounts->receive(['member' => $applicant, 'target' => 'registration', 'amount' => 1000, 'debit_gl' => '1101', 'channel' => 'bank',
-                'source' => 'bank', 'type' => 'REG-BANK', 'reference' => 'DEMO-REG-'.$idNo, 'narration' => 'Registration fee '.$first.' '.$last]);
+            // 2. Registration fee via M-Pesa Paybill using the national ID as account number
+            $mpesa->simulateC2b($idNo, 1000, $phone, strtoupper("{$first} {$last}"));
         }
 
         // 3. Approval by the CEO (checker)
