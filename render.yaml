@@ -1,0 +1,9 @@
+# Free demo on Render: https://render.com/deploy?repo=https://github.com/kioko97j/SACCO-CBS
+services:
+  - type: web
+    name: sacco-cbs-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up

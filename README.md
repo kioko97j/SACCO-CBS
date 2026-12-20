@@ -140,7 +140,15 @@ frontend/
 tools/php.sh, tools/composer.phar
 ```
 
-## 8. Production checklist
+## 8. Free online demo (Render)
+
+The root `Dockerfile` builds one image holding the React app, the API and a MariaDB database with sample data. To host it, sign in to Render with GitHub and open <https://render.com/deploy?repo=https://github.com/kioko97j/SACCO-CBS>.
+
+- The free plan sleeps after 15 minutes without visitors; the next visit takes about a minute.
+- Every restart or new deployment returns the database to the sample data. **Never enter real members' records.**
+- SMS and M-Pesa are simulated.
+
+## 9. Production checklist
 
 1. In `backend/.env`, set `APP_ENV=production`, `APP_DEBUG=false` and `SEED_DEMO_DATA=false`, and use a dedicated MySQL user with a strong password.
 2. Run `npm run build` in `frontend/`. Serve `frontend/dist` and `backend/public` from Apache over HTTPS. Send `/api/*` to Laravel, and send every other path to `frontend/dist/index.html` (SPA fallback).

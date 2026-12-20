@@ -15,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // API clients get 401 JSON (see withExceptions); never look up a named 'login' route.
         $middleware->redirectGuestsTo('/login');
+        // Set TRUSTED_PROXIES (a real environment variable) only when hosted behind a proxy,
+        // so that audit logs and login throttling see the visitor's address.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies);
+        }
         $middleware->alias([
             'perm' => \App\Http\Middleware\RequirePermission::class,
             'staff' => \App\Http\Middleware\StaffSession::class,

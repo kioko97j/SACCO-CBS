@@ -1,0 +1,10 @@
+# Sized for a 512 MB host. Reachable only from inside the container (local socket).
+[mysqld]
+skip-networking
+skip-name-resolve
+performance_schema = OFF
+skip-log-bin
+innodb_buffer_pool_size = 48M
+innodb_log_file_size = 16M
+innodb_use_native_aio = 0
+max_connections = 20
