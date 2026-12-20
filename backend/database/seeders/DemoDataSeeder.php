@@ -66,21 +66,24 @@ class DemoDataSeeder extends Seeder
             ['Akinyi', 'Odhiambo', '23456788', 'female', '1995-04-21', '0711000008', 'Teacher', $tsc?->id, 'TSC1005', 65000, 39000, $chk],
         ];
 
+        $accounts = app(AccountService::class);
+
         // 1. Registration by customer service (maker)
         $this->as('service');
         foreach ($people as $i => [$first, $last, $idNo, $gender, $dob, $phone, $occ, $emp, $payroll, $gross, $net, $cat]) {
             if (Member::where('id_number', $idNo)->exists()) {
                 continue;
             }
-            app(MemberService::class)->register([
+            $applicant = app(MemberService::class)->register([
                 'first_name' => $first, 'last_name' => $last, 'id_type' => 'NID', 'id_number' => $idNo, 'kra_pin' => 'A00'.$idNo.'Z', 'gender' => $gender,
                 'date_of_birth' => $dob, 'phone' => $phone, 'email' => strtolower($first).'@example.com', 'county' => 'Nairobi', 'occupation' => $occ,
                 'member_type' => 'individual', 'category_id' => $cat, 'employer_id' => $emp, 'payroll_no' => $payroll, 'gross_salary' => $gross, 'net_salary' => $net,
                 'monthly_contribution' => 2000, 'marketing_consent' => true,
                 'nominees' => [['type' => 'nominee', 'name' => 'Nominee of '.$first, 'relationship' => 'Spouse', 'percentage' => 100, 'phone' => '0722000'.str_pad((string) $i, 3, '0', STR_PAD_LEFT)]],
             ]);
-            // 2. Registration fee via M-Pesa using the national ID as account number
-            $mpesa->simulateC2b($idNo, 1000, $phone, strtoupper("{$first} {$last}"));
+            // 2. Registration fee received at the bank (applicants have no FOSA account for the paybill yet)
+            $accounts->receive(['member' => $applicant, 'target' => 'registration', 'amount' => 1000, 'debit_gl' => '1101', 'channel' => 'bank',
+                'source' => 'bank', 'type' => 'REG-BANK', 'reference' => 'DEMO-REG-'.$idNo, 'narration' => 'Registration fee '.$first.' '.$last]);
         }
 
         // 3. Approval by the CEO (checker)
@@ -90,7 +93,6 @@ class DemoDataSeeder extends Seeder
 
         // 4. Contributions: BOSA deposits and shares received at the bank; FOSA savings via
         //    M-Pesa Paybill using the FOSA savings account number as the account reference.
-        $accounts = app(AccountService::class);
         $amounts = [[120000, 20000, 15000], [200000, 20000, 30000], [80000, 20000, 5000], [60000, 20000, 25000], [350000, 20000, 80000], [40000, 15000, 3000], [150000, 20000, 12000], [50000, 20000, 4000]];
         foreach (Member::where('status', 'active')->orderBy('id')->get() as $i => $m) {
             [$dep, $shr, $sav] = $amounts[$i] ?? [20000, 20000, 1000];
